@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sistema PDV - Ponto de Venda</title>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <div class="main-container">
+    <!-- Painel Principal -->
+    <div class="left-panel">
+      <div class="header">
+        <h1>Sistema PDV - Ponto de Venda</h1>
+        <small class="credits">Breno Silveira e Bruno Soares</small>
+      </div>
+
+      <!-- Seção de Código de Barras -->
+      <div class="barcode-section">
+        <label for="barcodeInput"><strong>Código de Barras:</strong></label>
+        <input type="text" id="barcodeInput" class="barcode-input" placeholder="Digite ou escaneie o código de barras..." autofocus>
+        <div class="button-group">
+          <button class="btn btn-primary" onclick="addProduct()">Adicionar à Venda</button>
+          <button class="btn btn-warning" onclick="openSearchModal()">Buscar por Nome</button>
+        </div>
+        <div class="button-group-2">
+          <button class="btn btn-secondary" onclick="openRegisterModal()">Cadastrar Produto</button>
+          <button class="btn btn-info" onclick="openStockModal()">Ver Estoque</button>
+        </div>
+      </div>
+
+      <!-- Tabela de Itens -->
+      <div class="items-table">
+        <table id="itemsTable">
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nome</th>
+              <th>Unidade</th>
+              <th>Qtd</th>
+              <th>Preço Unit.</th>
+              <th>Total</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="itemsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Total da Venda -->
+      <div class="total-section">
+        Total da Venda: R$ <span id="totalVenda">0,00</span>
+      </div>
+    </div>
+
+    <!-- Painel Direito -->
+    <div class="right-panel">
+      <!-- Display do Cliente -->
+      <div class="customer-display">
+        <div class="customer-last-item">
+          <div>ÚLTIMO ITEM:</div>
+          <div id="customerLastItem">Nenhum item</div>
+        </div>
+        <div class="customer-total">
+          <div>TOTAL: R$ <span id="customerTotal">0,00</span></div>
+        </div>
+      </div>
+
+      <!-- Painel de Controle -->
+      <div class="control-panel">
+        <div class="control-buttons">
+          <button class="btn btn-danger"  onclick="cancelSale()">Cancelar Venda</button>
+          <button class="btn btn-warning" onclick="cancelLastItem()">Cancelar Item</button>
+          <button class="btn btn-success" onclick="openPaymentModal()">Finalizar Venda</button>
+          <button class="btn btn-primary" onclick="newSale()">Nova Venda</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Busca por Nome -->
+  <div id="searchModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Buscar Produto por Nome</h2>
+        <span class="close" onclick="closeSearchModal()">&times;</span>
+      </div>
+      <input type="text" id="searchInput" class="search-input" placeholder="Digite o nome do produto..." onkeyup="searchProducts()">
+      <div class="product-list" id="productList"></div>
+    </div>
+  </div>
+
+  <!-- Modal de Cadastro de Produto -->
+  <div id="registerModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Cadastrar Novo Produto</h2>
+        <span class="close" onclick="closeRegisterModal()">&times;</span>
+      </div>
+      <form id="productForm">
+        <div class="form-group">
+          <label for="productBarcode">Código de Barras:</label>
+          <input type="text" id="productBarcode" class="form-input" placeholder="Digite o código de barras do produto..." required>
+        </div>
+        <div class="form-group">
+          <label for="productName">Nome do Produto:</label>
+          <input type="text" id="productName" class="form-input" placeholder="Digite o nome do produto..." required>
+        </div>
+        <div class="form-group">
+          <label for="productUnit">Unidade:</label>
+          <select id="productUnit" class="form-input" required>
+            <option value="">Selecione a unidade</option>
+            <option value="UN">Unidade (UN)</option>
+            <option value="KG">Quilograma (KG)</option>
+            <option value="G">Grama (G)</option>
+            <option value="L">Litro (L)</option>
+            <option value="ML">Mililitro (ML)</option>
+            <option value="M">Metro (M)</option>
+            <option value="CM">Centímetro (CM)</option>
+            <option value="CX">Caixa (CX)</option>
+            <option value="PC">Pacote (PC)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="productPrice">Preço Unitário (R$):</label>
+          <input type="number" id="productPrice" class="form-input" placeholder="0,00" step="0.01" min="0" required>
+        </div>
+        <div class="text-center mt-25">
+          <button type="button" class="btn btn-success btn-lg mr-15" onclick="registerProduct()">Cadastrar Produto</button>
+          <button type="button" class="btn btn-danger btn-lg" onclick="closeRegisterModal()">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Estoque -->
+  <div id="stockModal" class="modal">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h2>Gerenciamento de Estoque</h2>
+        <span class="close" onclick="closeStockModal()">&times;</span>
+      </div>
+      <input type="text" id="stockSearchInput" class="search-input" placeholder="Buscar produto no estoque..." onkeyup="filterStock()">
+      <div class="stock-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Nome</th>
+              <th>Unidade</th>
+              <th>Preço</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody"></tbody>
+        </table>
+      </div>
+      <div class="stock-actions">
+        <button class="btn btn-danger btn-md" onclick="closeStockModal()">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Formas de Pagamento -->
+  <div id="paymentModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Formas de Pagamento</h2>
+        <span class="close" onclick="closePaymentModal()">&times;</span>
+      </div>
+      <p><strong>Total a Pagar: R$ <span id="paymentTotal">0,00</span></strong></p>
+      <div class="payment-options">
+        <div class="payment-option" onclick="selectPayment(this,'dinheiro')">
+          <h3>💵 Dinheiro</h3>
+          <p>Pagamento em espécie</p>
+        </div>
+        <div class="payment-option" onclick="selectPayment(this,'cartao')">
+          <h3>💳 Cartão</h3>
+          <p>Débito/Crédito</p>
+        </div>
+        <div class="payment-option" onclick="selectPayment(this,'pix')">
+          <h3>📱 PIX</h3>
+          <p>Transferência instantânea</p>
+        </div>
+        <div class="payment-option" onclick="selectPayment(this,'cheque')">
+          <h3>📄 Cheque</h3>
+          <p>Pagamento por cheque</p>
+        </div>
+      </div>
+      <div class="text-center mt-20">
+        <button class="btn btn-success btn-lg" onclick="finalizeSale()">Confirmar Pagamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔔 Toasts + Diálogo UX -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <div id="uxModal" class="ux-modal" aria-hidden="true">
+    <div class="ux-modal-content" role="dialog" aria-modal="true" aria-labelledby="uxTitle">
+      <h3 id="uxTitle">Confirmação</h3>
+      <p id="uxMessage"></p>
+      <div id="uxExtra"></div>
+      <div class="ux-actions">
+        <button class="btn btn-secondary" id="uxCancel">Cancelar</button>
+        <button class="btn btn-success" id="uxOK">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
